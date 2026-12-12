@@ -58,6 +58,7 @@ make build          # 백엔드 바이너리 및 프론트엔드 프로덕션 �
 - [`docs/PROJECT_MASTER_PLAN.md`](./docs/PROJECT_MASTER_PLAN.md) — 전체 아키텍처 의사결정(ADR) 및 마스터 플랜
 - [`docs/PHASE1_SPECIFICATION.md`](./docs/PHASE1_SPECIFICATION.md) — Phase 1 상세 명세 (코어 인프라 & 가계부 MVP)
 - [`docs/PHASE2_SPECIFICATION.md`](./docs/PHASE2_SPECIFICATION.md) — Phase 2 상세 명세 (카테고리 분석 & 일본 생활 컨트롤러)
+- [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) — GCP 프로덕션 인프라 구성, CI/CD 배포 파이프라인 및 운영 Runbook
 
 ### Roadmap
 - [x] **Phase 1: 코어 인프라 구축 & 초고속 가계부 MVP**
