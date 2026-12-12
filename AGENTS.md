@@ -13,6 +13,7 @@
   - **Frontend:** 라우팅(History API + `useSyncExternalStore`), 데이터 패칭(`fetch` + `use()` + Suspense + `useOptimistic`), 폼(`useActionState`), 바텀 시트(네이티브 `<dialog>` + Pointer Events), 차트(SVG), 스타일(CSS Custom Properties + CSS Modules)을 외부 라이브러리 없이 직접 구현한다.
 - **허용 의존성 기준:** 학습 대상을 가리지 않는 코드 생성기(`sqlc`), 표준 드라이버/인증(`pgx/v5`, `golang.org/x/oauth2`, Google API SDK), 순수 디자인 아이콘(`lucide-react`)만 허용한다. 새 의존성을 추가할 때는 반드시 `docs/PROJECT_MASTER_PLAN.md` §5에 기록한다.
 - **정합성:** 구조나 원칙이 사용자에 의해 변경되는 경우 `docs/`하위의 문서들 및 `AGENTS.md`를 최신 상태로 반드시 업데이트한다.
+- **Git 커밋 규칙:** 매 작업은 기능 추가·수정 등 명확히 분리 가능한 단위로 나누어 각 단위마다 로컬 커밋을 진행한다(Conventional Commits 형식). `git push`는 사용자가 명시적으로 요청할 때만 실행한다.
 
 ---
 
@@ -84,7 +85,8 @@
 - **엄지손가락 동선 (Thumb-zone First):** 하단 네비게이션 및 네이티브 `<dialog>` 기반 지출 입력 바텀 시트(Pointer Events 스와이프 닫기)는 한 손 조작 동선 내에 배치하고, iOS PWA `env(safe-area-inset-*)` 여백을 준수한다.
 - **절제된 모션:** 느리고 출렁이는 애니메이션을 금지하고 `150ms cubic-bezier(0.22, 1, 0.36, 1)` 기반의 즉각적인 트랜지션만 적용한다.
 - **촉각적 피드백:**
-  1. 커스텀 숫자 키패드 및 프리셋 칩 터치 시 즉각적인 스케일 다운(`active` 상태 `transform: scale(0.97)`).
+  1. 프리셋 칩·필터·액션 버튼 터치 시 즉각적인 스케일 다운(`active` 상태 `transform: scale(0.97)`). 금액 입력은 모바일/PC 네이티브 숫자 입력기(`inputMode="numeric"`)를 사용한다.
   2. 총액·포인트·더치페이 입력에 따른 실지출(`net_amount`) 및 내 부담액(`my_share`) 실시간 계산 트랜지션.
   3. PayPay 정산 완료 토글 시 골든 오렌지(`--color-accent`) 포인트와 간결한 스트라이크스루(취소선) 애니메이션 적용.
+  4. 수정 바텀 시트 하단 액션 바는 `[저장(넓게)] [삭제(작게, 동일 높이)]` 순서로 통일한다.
 
