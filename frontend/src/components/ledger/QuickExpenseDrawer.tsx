@@ -15,6 +15,7 @@ import {
   type Transaction,
 } from "../../api/types";
 import { invalidateResources } from "../../hooks/useResource";
+import { useDrawerViewport } from "../../hooks/useDrawerViewport";
 import { useSwipeToClose } from "../../hooks/useSwipeToClose";
 import { PresetChips } from "./PresetChips";
 import { SettlementInlineForm, type SettlementMode } from "./SettlementInlineForm";
@@ -89,6 +90,7 @@ export function QuickExpenseDrawer({
   const pointsUsed = parseAmountInput(pointsInput);
 
   const { dragOffsetY, handleProps } = useSwipeToClose(onClose);
+  const { keyboardInset, onFormFocusCapture } = useDrawerViewport(open);
 
   // Initialize state whenever the drawer opens or editingTransaction changes
   useEffect(() => {
@@ -371,7 +373,18 @@ export function QuickExpenseDrawer({
           </div>
         </div>
 
-        <form action={submitAction} className={styles.form}>
+        <form
+          action={submitAction}
+          className={styles.form}
+          onFocusCapture={onFormFocusCapture}
+          style={
+            keyboardInset > 0
+              ? {
+                  paddingBottom: `calc(${keyboardInset}px + 1.25rem + env(safe-area-inset-bottom))`,
+                }
+              : undefined
+          }
+        >
           {/* Live Accounting Summary Strip */}
           <div className={styles.accountingBar}>
             <div className={styles.metricCol}>

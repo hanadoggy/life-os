@@ -13,6 +13,7 @@ import {
   type RecurringRule,
 } from "../../api/types";
 import { invalidateResources } from "../../hooks/useResource";
+import { useDrawerViewport } from "../../hooks/useDrawerViewport";
 import { useSwipeToClose } from "../../hooks/useSwipeToClose";
 import styles from "./RecurringRuleDrawer.module.css";
 
@@ -37,6 +38,7 @@ export function RecurringRuleDrawer({
 }: RecurringRuleDrawerProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const { dragOffsetY, handleProps } = useSwipeToClose(onClose);
+  const { keyboardInset, onFormFocusCapture } = useDrawerViewport(open);
 
   const standardPaymentMethods = paymentMethods.filter(
     (pm) => pm.name !== "ADVANCE"
@@ -216,7 +218,18 @@ export function RecurringRuleDrawer({
           </div>
         </div>
 
-        <form action={submitAction} className={styles.form}>
+        <form
+          action={submitAction}
+          className={styles.form}
+          onFocusCapture={onFormFocusCapture}
+          style={
+            keyboardInset > 0
+              ? {
+                  paddingBottom: `calc(${keyboardInset}px + 1.25rem + env(safe-area-inset-bottom))`,
+                }
+              : undefined
+          }
+        >
           {/* Title & Amount */}
           <div className={styles.row2Col}>
             <label className={styles.fieldLabel}>

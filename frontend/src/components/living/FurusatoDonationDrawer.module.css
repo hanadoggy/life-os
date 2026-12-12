@@ -7,10 +7,11 @@
   height: 100dvh;
   max-height: 100dvh;
   background: transparent;
+  overscroll-behavior: contain;
 }
 
 .dialog::backdrop {
-  background-color: rgba(11, 15, 13, 0.55);
+  background-color: rgba(11, 15, 13, 0.84);
 }
 
 .sheet {
@@ -73,6 +74,8 @@
 .form {
   padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
