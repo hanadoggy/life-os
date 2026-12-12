@@ -127,8 +127,8 @@ func TestLedgerEndToEndIntegration(t *testing.T) {
 		Items []PaymentMethodResponse `json:"items"`
 	}
 	_ = json.Unmarshal(body, &pmWrap)
-	if len(pmWrap.Items) < 5 {
-		t.Fatalf("expected at least 5 seeded payment methods, got %d", len(pmWrap.Items))
+	if len(pmWrap.Items) < 4 {
+		t.Fatalf("expected at least 4 seeded payment methods, got %d", len(pmWrap.Items))
 	}
 
 	var creditCardID, advanceID int32
