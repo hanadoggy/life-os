@@ -1,11 +1,29 @@
 import { useState } from "react";
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { ChevronDown, TrendingDown, TrendingUp } from "lucide-react";
 import {
   formatJPY,
   getTodayJSTDateString,
   type DailyCumulativePoint,
 } from "../../api/types";
 import styles from "./CumulativeChart.module.css";
+
+const COLLAPSE_STORAGE_KEY = "lifeos:dashboard:collapsed:cumulativeChart";
+
+function readCollapsedState(key: string): boolean {
+  try {
+    return window.localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeCollapsedState(key: string, collapsed: boolean) {
+  try {
+    window.localStorage.setItem(key, collapsed ? "1" : "0");
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
 
 interface CumulativeChartProps {
   points: DailyCumulativePoint[];
@@ -20,6 +38,25 @@ export function CumulativeChart({
 }: CumulativeChartProps) {
   const [mode, setMode] = useState<ChartMode>("BURN_UP");
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [collapsed, setCollapsed] = useState<boolean>(() =>
+    readCollapsedState(COLLAPSE_STORAGE_KEY)
+  );
+
+  function setCollapsedPersisted(next: boolean) {
+    setCollapsed(next);
+    writeCollapsedState(COLLAPSE_STORAGE_KEY, next);
+  }
+
+  function handleToggleCollapsed() {
+    setCollapsedPersisted(!collapsed);
+  }
+
+  function handleModeChange(nextMode: ChartMode) {
+    setMode(nextMode);
+    if (collapsed) {
+      setCollapsedPersisted(false);
+    }
+  }
 
   const hasBudget = variableBudget !== null && variableBudget > 0;
   const effectiveMode: ChartMode = hasBudget ? mode : "BURN_UP";
@@ -27,13 +64,29 @@ export function CumulativeChart({
   if (points.length === 0) {
     return (
       <section className={styles.card} aria-label="日別変動費累積推移">
-        <div className={styles.header}>
-          <div className={styles.titleGroup}>
-            <TrendingUp size={18} strokeWidth={1.75} />
+        <div
+          className={`${styles.header} ${
+            collapsed ? styles.headerCollapsed : ""
+          }`}
+        >
+          <button
+            type="button"
+            className={styles.titleGroup}
+            onClick={handleToggleCollapsed}
+            aria-expanded={!collapsed}
+            aria-label={
+              collapsed ? "変動費推移を展開" : "変動費推移を折りたたむ"
+            }
+          >
+            {collapsed ? (
+              <ChevronDown size={18} strokeWidth={1.75} />
+            ) : (
+              <TrendingUp size={18} strokeWidth={1.75} />
+            )}
             <h2 className={styles.title}>変動費 累積推移 (日次)</h2>
-          </div>
+          </button>
         </div>
-        <div className={styles.emptyState}>データがありません</div>
+        {!collapsed && <div className={styles.emptyState}>データがありません</div>}
       </section>
     );
   }
@@ -131,9 +184,23 @@ export function CumulativeChart({
 
   return (
     <section className={styles.card} aria-label="日別変動費累積推移">
-      <div className={styles.header}>
-        <div className={styles.titleGroup}>
-          {effectiveMode === "BURN_DOWN" ? (
+      <div
+        className={`${styles.header} ${
+          collapsed ? styles.headerCollapsed : ""
+        }`}
+      >
+        <button
+          type="button"
+          className={styles.titleGroup}
+          onClick={handleToggleCollapsed}
+          aria-expanded={!collapsed}
+          aria-label={
+            collapsed ? "変動費推移を展開" : "変動費推移を折りたたむ"
+          }
+        >
+          {collapsed ? (
+            <ChevronDown size={18} strokeWidth={1.75} />
+          ) : effectiveMode === "BURN_DOWN" ? (
             <TrendingDown size={18} strokeWidth={1.75} />
           ) : (
             <TrendingUp size={18} strokeWidth={1.75} />
@@ -143,10 +210,10 @@ export function CumulativeChart({
               ? "変動費 予算残高推移"
               : "変動費 累積推移"}
           </h2>
-        </div>
+        </button>
 
         <div className={styles.headerControls}>
-          {activeCoord && (
+          {!collapsed && activeCoord && (
             <div className={styles.readout}>
               <span className={`${styles.readoutDate} tabular`}>
                 {activeCoord.pt.date.slice(5).replace("-", "/")}
@@ -187,7 +254,7 @@ export function CumulativeChart({
                 className={`${styles.modeBtn} ${
                   effectiveMode === "BURN_UP" ? styles.modeActive : ""
                 }`}
-                onClick={() => setMode("BURN_UP")}
+                onClick={() => handleModeChange("BURN_UP")}
               >
                 累積
               </button>
@@ -198,7 +265,7 @@ export function CumulativeChart({
                 className={`${styles.modeBtn} ${
                   effectiveMode === "BURN_DOWN" ? styles.modeActive : ""
                 }`}
-                onClick={() => setMode("BURN_DOWN")}
+                onClick={() => handleModeChange("BURN_DOWN")}
               >
                 残高
               </button>
@@ -207,7 +274,8 @@ export function CumulativeChart({
         </div>
       </div>
 
-      <div className={styles.chartWrap}>
+      {!collapsed && (
+        <div className={styles.chartWrap}>
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className={styles.svg}
@@ -316,7 +384,8 @@ export function CumulativeChart({
               </text>
             ))}
         </svg>
-      </div>
+        </div>
+      )}
     </section>
   );
 }

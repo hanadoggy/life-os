@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PieChart } from "lucide-react";
+import { ChevronDown, PieChart } from "lucide-react";
 import {
   formatCategoryName,
   formatJPY,
@@ -7,6 +7,24 @@ import {
   type ExpenseType,
 } from "../../api/types";
 import styles from "./CategoryBreakdownCard.module.css";
+
+const COLLAPSE_STORAGE_KEY = "lifeos:dashboard:collapsed:categoryBreakdown";
+
+function readCollapsedState(key: string): boolean {
+  try {
+    return window.localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeCollapsedState(key: string, collapsed: boolean) {
+  try {
+    window.localStorage.setItem(key, collapsed ? "1" : "0");
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
 
 interface CategoryBreakdownCardProps {
   breakdown: CategoryBreakdownItem[];
@@ -49,6 +67,18 @@ export function CategoryBreakdownCard({
   onToggleCategory,
 }: CategoryBreakdownCardProps) {
   const [scope, setScope] = useState<BreakdownScope>("VARIABLE");
+  const [collapsed, setCollapsed] = useState<boolean>(() =>
+    readCollapsedState(COLLAPSE_STORAGE_KEY)
+  );
+
+  function setCollapsedPersisted(next: boolean) {
+    setCollapsed(next);
+    writeCollapsedState(COLLAPSE_STORAGE_KEY, next);
+  }
+
+  function handleToggleCollapsed() {
+    setCollapsedPersisted(!collapsed);
+  }
 
   function getScopedItems(targetScope: BreakdownScope) {
     return breakdown
@@ -82,6 +112,9 @@ export function CategoryBreakdownCard({
 
   function handleScopeChange(nextScope: BreakdownScope) {
     setScope(nextScope);
+    if (collapsed) {
+      setCollapsedPersisted(false);
+    }
     if (selectedCategoryId !== null) {
       const nextItems = getScopedItems(nextScope);
       if (!nextItems.some((item) => item.categoryId === selectedCategoryId)) {
@@ -123,11 +156,27 @@ export function CategoryBreakdownCard({
 
   return (
     <section className={styles.card} aria-label="カテゴリ別支出分析">
-      <div className={styles.header}>
-        <div className={styles.titleGroup}>
-          <PieChart size={18} strokeWidth={1.75} />
+      <div
+        className={`${styles.header} ${
+          collapsed ? styles.headerCollapsed : ""
+        }`}
+      >
+        <button
+          type="button"
+          className={styles.titleGroup}
+          onClick={handleToggleCollapsed}
+          aria-expanded={!collapsed}
+          aria-label={
+            collapsed ? "カテゴリ別支出を展開" : "カテゴリ別支出を折りたたむ"
+          }
+        >
+          {collapsed ? (
+            <ChevronDown size={18} strokeWidth={1.75} />
+          ) : (
+            <PieChart size={18} strokeWidth={1.75} />
+          )}
           <h2 className={styles.title}>カテゴリ別支出</h2>
-        </div>
+        </button>
 
         <div className={styles.scopeTabs} role="tablist" aria-label="支出区分切替">
           {(["VARIABLE", "FIXED", "ALL"] as BreakdownScope[]).map((key) => (
@@ -147,12 +196,13 @@ export function CategoryBreakdownCard({
         </div>
       </div>
 
-      {rows.length === 0 ? (
-        <div className={styles.emptyState}>
-          該当する{SCOPE_LABELS[scope]}データがありません
-        </div>
-      ) : (
-        <div className={styles.body}>
+      {!collapsed &&
+        (rows.length === 0 ? (
+          <div className={styles.emptyState}>
+            該当する{SCOPE_LABELS[scope]}データがありません
+          </div>
+        ) : (
+          <div className={styles.body}>
           <div className={styles.chartColumn}>
             <div className={styles.donutContainer}>
               <svg
@@ -281,8 +331,8 @@ export function CategoryBreakdownCard({
               );
             })}
           </ul>
-        </div>
-      )}
+          </div>
+        ))}
     </section>
   );
 }
