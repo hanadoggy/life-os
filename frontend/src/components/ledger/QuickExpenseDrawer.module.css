@@ -179,13 +179,16 @@
 }
 
 .dateInput {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  line-height: 2.25rem;
   -webkit-appearance: none;
   appearance: none;
 }
 
 .dateInput::-webkit-date-and-time-value {
   text-align: left;
+  margin: 0;
 }
 
 .memoInput {
