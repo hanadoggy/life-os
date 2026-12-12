@@ -1,6 +1,5 @@
-import { useOptimistic, useState, useTransition } from "react";
-import { Edit3, Plus, Trash2, Users } from "lucide-react";
-import { api } from "../../api/client";
+import { useState } from "react";
+import { Plus, Users } from "lucide-react";
 import {
   formatCategoryName,
   formatExpenseType,
@@ -11,7 +10,6 @@ import {
   type PaymentMethod,
   type Transaction,
 } from "../../api/types";
-import { invalidateResources } from "../../hooks/useResource";
 import styles from "./TransactionList.module.css";
 
 interface TransactionListProps {
@@ -36,18 +34,12 @@ export function TransactionList({
   onOpenNewExpense,
 }: TransactionListProps) {
   const [filter, setFilter] = useState<FilterTab>("ALL");
-  const [, startTransition] = useTransition();
-  const [optimisticTxs, removeOptimisticTx] = useOptimistic(
-    transactions,
-    (state: Transaction[], deletedId: string) =>
-      state.filter((tx) => tx.id !== deletedId)
-  );
 
   const categoryMap = new Map(categories.map((c) => [c.id, c.name]));
   const paymentMethodMap = new Map(paymentMethods.map((p) => [p.id, p.name]));
 
   // Categories that have at least one transaction in the current month (plus currently selected category if any)
-  const presentCategoryIds = new Set(optimisticTxs.map((tx) => tx.category_id));
+  const presentCategoryIds = new Set(transactions.map((tx) => tx.category_id));
   if (selectedCategoryId !== null) {
     presentCategoryIds.add(selectedCategoryId);
   }
@@ -55,7 +47,7 @@ export function TransactionList({
     presentCategoryIds.has(c.id)
   );
 
-  const filtered = optimisticTxs.filter((tx) => {
+  const filtered = transactions.filter((tx) => {
     if (filter !== "ALL" && tx.expense_type !== filter) {
       return false;
     }
@@ -64,26 +56,6 @@ export function TransactionList({
     }
     return true;
   });
-
-  function handleDelete(tx: Transaction, e: React.MouseEvent) {
-    e.stopPropagation();
-    if (!window.confirm(`「${tx.title}」を削除しますか？`)) {
-      return;
-    }
-    startTransition(async () => {
-      removeOptimisticTx(tx.id);
-      try {
-        await api.deleteTransaction(tx.id);
-        invalidateResources("transactions");
-        invalidateResources("summary");
-        invalidateResources("settlements");
-        invalidateResources("furusato");
-        invalidateResources("recurring-rules");
-      } catch {
-        invalidateResources("transactions");
-      }
-    });
-  }
 
   return (
     <section className={styles.card} aria-label="支出明細一覧">
@@ -204,12 +176,6 @@ export function TransactionList({
                         {formatPaymentMethodName(pmCode)}
                       </span>
 
-                      {tx.points_used > 0 && (
-                        <span className={`${styles.pointTag} tabular`}>
-                          P -{formatJPY(tx.points_used)}
-                        </span>
-                      )}
-
                       {tx.settlements.length > 0 && (
                         <span className={styles.settlementTag}>
                           <Users size={18} strokeWidth={1.75} />
@@ -221,6 +187,10 @@ export function TransactionList({
                         </span>
                       )}
                     </div>
+
+                    {tx.memo && tx.memo.trim() !== "" && (
+                      <p className={styles.memoLine}>{tx.memo}</p>
+                    )}
                   </div>
 
                   <div className={styles.rightCol}>
@@ -228,30 +198,16 @@ export function TransactionList({
                       <span className={`${styles.myShareAmount} tabular`}>
                         {formatJPY(tx.my_share)}
                       </span>
+                      {tx.points_used > 0 && (
+                        <span className={`${styles.pointsSub} tabular`}>
+                          P -{formatJPY(tx.points_used)}
+                        </span>
+                      )}
                       {tx.gross_amount !== tx.my_share && (
                         <span className={`${styles.grossSub} tabular`}>
                           総額 {formatJPY(tx.gross_amount)}
                         </span>
                       )}
-                    </div>
-
-                    <div className={styles.rowActions}>
-                      <span
-                        className={styles.actionIcon}
-                        title="編集"
-                        aria-hidden="true"
-                      >
-                        <Edit3 size={18} strokeWidth={1.75} />
-                      </span>
-                      <button
-                        type="button"
-                        className={styles.deleteBtn}
-                        onClick={(e) => handleDelete(tx, e)}
-                        aria-label={`${tx.title}を削除`}
-                        title="削除"
-                      >
-                        <Trash2 size={18} strokeWidth={1.75} />
-                      </button>
                     </div>
                   </div>
                 </div>

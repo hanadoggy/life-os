@@ -139,7 +139,7 @@
 .leftCol {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
   flex: 1;
 }
@@ -171,14 +171,14 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  font-size: 0.75rem;
+  gap: 5px;
+  font-size: 0.7rem;
   color: var(--text-muted);
 }
 
 .typePill {
-  padding: 1px 6px;
-  font-size: 0.68rem;
+  padding: 1px 5px;
+  font-size: 0.64rem;
   font-weight: 600;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
@@ -194,31 +194,31 @@
   color: var(--border-subtle);
 }
 
-.pointTag {
-  padding: 1px 6px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--color-accent);
-  background: var(--color-accent-tint);
-  border-radius: var(--radius-sm);
-}
-
 .settlementTag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 1px 6px;
-  font-size: 0.7rem;
+  padding: 1px 5px;
+  font-size: 0.66rem;
   font-weight: 600;
   color: var(--color-primary);
   background: var(--color-primary-tint);
   border-radius: var(--radius-sm);
 }
 
+.memoLine {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .rightCol {
   display: flex;
   align-items: center;
-  gap: 12px;
   flex-shrink: 0;
 }
 
@@ -226,55 +226,27 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
+  gap: 1px;
 }
 
 .myShareAmount {
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.pointsSub {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  line-height: 1.25;
 }
 
 .grossSub {
   font-size: 0.7rem;
   color: var(--text-muted);
-}
-
-.rowActions {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.actionIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  color: var(--text-muted);
-}
-
-.deleteBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  transition: color var(--transition-snappy),
-    background-color var(--transition-snappy),
-    transform var(--transition-snappy);
-}
-
-.deleteBtn:hover {
-  color: var(--color-danger);
-  background: var(--color-danger-tint);
-}
-
-.deleteBtn:active {
-  transform: scale(0.95);
+  line-height: 1.25;
 }
 
 .emptyState {
