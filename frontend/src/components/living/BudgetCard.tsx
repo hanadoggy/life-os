@@ -164,8 +164,9 @@ export function BudgetCard({ year, month, budgetOverview }: BudgetCardProps) {
               <span className={styles.yenPrefix}>¥</span>
               <input
                 type="number"
+                inputMode="numeric"
                 min={0}
-                step={1000}
+                step={1}
                 placeholder="80000"
                 value={defaultInput}
                 onChange={(e) => setDefaultInput(e.target.value)}
@@ -216,8 +217,9 @@ export function BudgetCard({ year, month, budgetOverview }: BudgetCardProps) {
               <span className={styles.yenPrefix}>¥</span>
               <input
                 type="number"
+                inputMode="numeric"
                 min={0}
-                step={1000}
+                step={1}
                 placeholder={
                   defaultBudgetVal !== null ? String(defaultBudgetVal) : "95000"
                 }

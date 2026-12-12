@@ -270,8 +270,9 @@ export function FurusatoSection({
                 <span className={styles.yenPrefix}>¥</span>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min={0}
-                  step={100000}
+                  step={1}
                   placeholder="6000000"
                   value={grossIncomeInput}
                   onChange={(e) => setGrossIncomeInput(e.target.value)}
@@ -286,8 +287,9 @@ export function FurusatoSection({
                 <span className={styles.yenPrefix}>¥</span>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min={0}
-                  step={10000}
+                  step={1}
                   placeholder="未入力で15%自動計算"
                   value={socialInsuranceInput}
                   onChange={(e) => setSocialInsuranceInput(e.target.value)}
@@ -302,8 +304,9 @@ export function FurusatoSection({
                 <span className={styles.yenPrefix}>¥</span>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min={0}
-                  step={12000}
+                  step={1}
                   placeholder="0 (例: 276000)"
                   value={idecoAnnualInput}
                   onChange={(e) => setIdecoAnnualInput(e.target.value)}

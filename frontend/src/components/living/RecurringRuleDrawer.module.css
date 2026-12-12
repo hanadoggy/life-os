@@ -78,9 +78,13 @@
   gap: 0.85rem;
 }
 
+.form > * {
+  flex-shrink: 0;
+}
+
 .row2Col {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
   gap: 0.6rem;
   align-items: end;
 }
@@ -89,6 +93,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+  min-width: 0;
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--text-muted);
@@ -193,7 +198,7 @@
 }
 
 .deleteBtn {
-  height: 2.8rem;
+  height: 3rem;
   padding: 0 1rem;
   border: 1px solid var(--color-danger);
   background: var(--color-danger-tint);
@@ -209,7 +214,7 @@
 
 .submitBtn {
   flex: 1;
-  height: 2.8rem;
+  height: 3rem;
   border-radius: 6px;
   background-color: var(--color-primary);
   color: var(--color-primary-fg);

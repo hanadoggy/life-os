@@ -247,8 +247,9 @@ export function FurusatoDonationDrawer({
               <span>寄付金額 (円)</span>
               <input
                 type="number"
-                min={1000}
-                step={1000}
+                inputMode="numeric"
+                min={1}
+                step={1}
                 placeholder="15000"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}

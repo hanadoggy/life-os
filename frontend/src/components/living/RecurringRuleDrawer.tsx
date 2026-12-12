@@ -235,8 +235,9 @@ export function RecurringRuleDrawer({
               <span>金額 (円)</span>
               <input
                 type="number"
+                inputMode="numeric"
                 min={0}
-                step={10}
+                step={1}
                 placeholder="98000"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
