@@ -388,17 +388,6 @@ export function FurusatoDonationDrawer({
           )}
 
           <div className={styles.footerActions}>
-            {editingDonation && (
-              <button
-                type="button"
-                onClick={handleDelete}
-                className={styles.deleteBtn}
-              >
-                <Trash2 size={18} strokeWidth={1.75} />
-                <span>削除</span>
-              </button>
-            )}
-
             <button
               type="submit"
               disabled={isPending}
@@ -413,6 +402,17 @@ export function FurusatoDonationDrawer({
                   : `寄付を登録 (${formatJPY(previewAmount)})`}
               </span>
             </button>
+
+            {editingDonation && (
+              <button
+                type="button"
+                onClick={handleDelete}
+                className={styles.deleteBtn}
+              >
+                <Trash2 size={18} strokeWidth={1.75} />
+                <span>削除</span>
+              </button>
+            )}
           </div>
         </form>
       </div>

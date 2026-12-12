@@ -432,17 +432,6 @@ export function RecurringRuleDrawer({
           )}
 
           <div className={styles.footerActions}>
-            {editingRule && (
-              <button
-                type="button"
-                onClick={handleDelete}
-                className={styles.deleteBtn}
-              >
-                <Trash2 size={18} strokeWidth={1.75} />
-                <span>削除</span>
-              </button>
-            )}
-
             <button
               type="submit"
               disabled={isPending}
@@ -457,6 +446,17 @@ export function RecurringRuleDrawer({
                   : `ルールを登録 (${formatJPY(previewAmount)})`}
               </span>
             </button>
+
+            {editingRule && (
+              <button
+                type="button"
+                onClick={handleDelete}
+                className={styles.deleteBtn}
+              >
+                <Trash2 size={18} strokeWidth={1.75} />
+                <span>削除</span>
+              </button>
+            )}
           </div>
         </form>
       </div>
