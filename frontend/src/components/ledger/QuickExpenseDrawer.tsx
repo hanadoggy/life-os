@@ -1,5 +1,5 @@
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Check, X } from "lucide-react";
+import { Check, Trash2, X } from "lucide-react";
 import { api, ApiError } from "../../api/client";
 import {
   formatCategoryName,
@@ -16,10 +16,25 @@ import {
 } from "../../api/types";
 import { invalidateResources } from "../../hooks/useResource";
 import { useSwipeToClose } from "../../hooks/useSwipeToClose";
-import { NumericKeypad, type AmountTarget } from "./NumericKeypad";
 import { PresetChips } from "./PresetChips";
 import { SettlementInlineForm, type SettlementMode } from "./SettlementInlineForm";
 import styles from "./QuickExpenseDrawer.module.css";
+
+const MAX_AMOUNT = 99_999_999;
+
+function sanitizeNumericInput(raw: string): string {
+  const digits = raw.replace(/[^0-9]/g, "");
+  if (digits === "") return "";
+  const clamped = Math.min(MAX_AMOUNT, Number(digits));
+  return String(clamped);
+}
+
+function parseAmountInput(raw: string): number {
+  if (raw === "") return 0;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 0) return 0;
+  return Math.min(MAX_AMOUNT, Math.trunc(parsed));
+}
 
 interface QuickExpenseDrawerProps {
   open: boolean;
@@ -63,11 +78,15 @@ export function QuickExpenseDrawer({
   );
   const [title, setTitle] = useState("");
   const [memo, setMemo] = useState("");
-  const [grossAmount, setGrossAmount] = useState(0);
-  const [pointsUsed, setPointsUsed] = useState(0);
-  const [amountTarget, setAmountTarget] = useState<AmountTarget>("gross");
+  const [grossInput, setGrossInput] = useState("");
+  const [pointsInput, setPointsInput] = useState("");
   const [settlementMode, setSettlementMode] = useState<SettlementMode>("NONE");
   const [settlements, setSettlements] = useState<SettlementInput[]>([]);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const grossAmount = parseAmountInput(grossInput);
+  const pointsUsed = parseAmountInput(pointsInput);
 
   const { dragOffsetY, handleProps } = useSwipeToClose(onClose);
 
@@ -80,6 +99,8 @@ export function QuickExpenseDrawer({
       if (!dialog.open) {
         dialog.showModal();
       }
+      setIsDeleting(false);
+      setDeleteError(null);
       if (editingTransaction) {
         setTxDate(editingTransaction.tx_date);
         setExpenseType(editingTransaction.expense_type ?? "VARIABLE");
@@ -87,9 +108,12 @@ export function QuickExpenseDrawer({
         setPaymentMethodID(editingTransaction.payment_method_id);
         setTitle(editingTransaction.title);
         setMemo(editingTransaction.memo ?? "");
-        setGrossAmount(editingTransaction.gross_amount);
-        setPointsUsed(editingTransaction.points_used);
-        setAmountTarget("gross");
+        setGrossInput(String(editingTransaction.gross_amount));
+        setPointsInput(
+          editingTransaction.points_used > 0
+            ? String(editingTransaction.points_used)
+            : ""
+        );
 
         if (editingTransaction.settlements.length > 0) {
           const firstDir = editingTransaction.settlements[0].direction;
@@ -115,9 +139,8 @@ export function QuickExpenseDrawer({
         setPaymentMethodID(standardPaymentMethods[0]?.id ?? 1);
         setTitle("");
         setMemo("");
-        setGrossAmount(0);
-        setPointsUsed(0);
-        setAmountTarget("gross");
+        setGrossInput("");
+        setPointsInput("");
         setSettlementMode("NONE");
         setSettlements([]);
       }
@@ -170,7 +193,35 @@ export function QuickExpenseDrawer({
       setPaymentMethodID(preset.default_payment_method_id);
     }
     if (preset.default_amount !== null && !hasSettledItems) {
-      setGrossAmount(preset.default_amount);
+      setGrossInput(
+        preset.default_amount > 0 ? String(preset.default_amount) : ""
+      );
+    }
+  }
+
+  async function handleDelete() {
+    if (!editingTransaction || isDeleting) return;
+    if (!window.confirm(`「${editingTransaction.title}」を削除しますか？`)) {
+      return;
+    }
+    setIsDeleting(true);
+    setDeleteError(null);
+    try {
+      await api.deleteTransaction(editingTransaction.id);
+      invalidateResources("transactions");
+      invalidateResources("summary");
+      invalidateResources("settlements");
+      invalidateResources("furusato");
+      invalidateResources("recurring-rules");
+      onClose();
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setDeleteError(err.message);
+      } else {
+        setDeleteError("削除中に通信エラーが発生しました。再試行してください。");
+      }
+    } finally {
+      setIsDeleting(false);
     }
   }
 
@@ -431,18 +482,46 @@ export function QuickExpenseDrawer({
             </label>
           </div>
 
-          {/* Custom Numeric Keypad (disabled if editing already-settled transaction) */}
-          {!hasSettledItems && (
-            <NumericKeypad
-              activeTarget={amountTarget}
-              onChangeTarget={setAmountTarget}
-              grossAmount={grossAmount}
-              pointsUsed={pointsUsed}
-              onChangeGross={setGrossAmount}
-              onChangePoints={setPointsUsed}
-              showPointsToggle={!isEditingIncome}
-            />
-          )}
+          {/* Native Numeric Amount Inputs */}
+          <div
+            className={
+              isEditingIncome ? styles.inputGroup : styles.row2Col
+            }
+          >
+            <label className={styles.fieldLabel}>
+              <span>支払総額 (円)</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                placeholder="0"
+                value={grossInput}
+                disabled={hasSettledItems}
+                onChange={(e) =>
+                  setGrossInput(sanitizeNumericInput(e.target.value))
+                }
+                className={`${styles.amountInput} tabular`}
+              />
+            </label>
+
+            {!isEditingIncome && (
+              <label className={styles.fieldLabel}>
+                <span>ポイント利用 (円)</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  placeholder="0"
+                  value={pointsInput}
+                  disabled={hasSettledItems}
+                  onChange={(e) =>
+                    setPointsInput(sanitizeNumericInput(e.target.value))
+                  }
+                  className={`${styles.amountInput} ${styles.pointsAmountInput} tabular`}
+                />
+              </label>
+            )}
+          </div>
 
           {/* PayPay Settlement Inline Section */}
           {!isEditingIncome && (
@@ -464,26 +543,41 @@ export function QuickExpenseDrawer({
             className={styles.memoInput}
           />
 
-          {actionState.error && (
+          {(deleteError || actionState.error) && (
             <div className={styles.errorBanner} role="alert">
-              {actionState.error}
+              {deleteError || actionState.error}
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={isPending}
-            className={styles.submitBtn}
-          >
-            <Check size={18} strokeWidth={1.75} />
-            <span>
-              {isPending
-                ? "保存中..."
-                : editingTransaction
-                ? "変更を保存"
-                : `記録する（自己負担 ${formatJPY(myShare)}）`}
-            </span>
-          </button>
+          <div className={styles.footerActions}>
+            <button
+              type="submit"
+              disabled={isPending || isDeleting}
+              className={styles.submitBtn}
+            >
+              <Check size={18} strokeWidth={1.75} />
+              <span>
+                {isPending
+                  ? "保存中..."
+                  : editingTransaction
+                  ? "変更を保存"
+                  : `記録する（自己負担 ${formatJPY(myShare)}）`}
+              </span>
+            </button>
+
+            {editingTransaction && (
+              <button
+                type="button"
+                disabled={isPending || isDeleting}
+                onClick={handleDelete}
+                className={styles.deleteBtn}
+                aria-label="この明細を削除"
+              >
+                <Trash2 size={18} strokeWidth={1.75} />
+                <span>{isDeleting ? "削除中..." : "削除"}</span>
+              </button>
+            )}
+          </div>
         </form>
       </div>
     </dialog>
